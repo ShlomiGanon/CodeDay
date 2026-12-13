@@ -38,7 +38,7 @@ class ClassRoom:
         if not (available_start <= start_time < end_time <= available_end):
             return False
 
-        for reserved_start, reserved_end in self._reservations.get(requested_date, []):
+        for reserved_start, reserved_end, reserved_students, confirmation_code in self._reservations.get(requested_date, []):
 
             if start_time < reserved_end and end_time > reserved_start:
                 return False

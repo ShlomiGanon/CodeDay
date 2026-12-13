@@ -1,0 +1,13 @@
+[
+  {
+    "id": "4ccfc0eb-3748-418e-bafc-00d89f747f33",
+    "user_id": "208158040",
+    "building": "15",
+    "room": "101",
+    "date": "2026-12-13",
+    "start": "10:00",
+    "end": "11:00",
+    "participants": 20,
+    "status": "active"
+  }
+]

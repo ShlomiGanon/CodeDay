@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 from datetime import date, time
 from ClassRoom import ClassRoom
+from Booking import Booking
 from BookingManager import (
     BookingManager,
     BookingNotFound,
@@ -12,7 +13,20 @@ from BookingManager import (
 app = Flask(__name__)
 
 rooms = {}
-booking_manager = BookingManager()
+
+
+def _free_room_slot(booking):
+    """When a booking is cancelled, remove it from the room so the slot opens up."""
+    room = rooms.get((booking.Building, booking.RoomNumber))
+    if room is None:
+        return
+    day = date.fromisoformat(booking.Date)
+    room._reservations[day] = [
+        r for r in room._reservations.get(day, []) if r[3] != booking.BookingId
+    ]
+
+
+booking_manager = BookingManager(OnCancel=_free_room_slot)
 
 
 # Check server status
@@ -152,6 +166,17 @@ def reserve_room():
 
     if confirmation_code is None:
         return jsonify({"error": "Reservation failed"}), 409
+
+    # Save the booking so the user can see / cancel it later
+    user_id = data.get("user_id")
+    if user_id:
+        booking_manager.AddBooking(Booking(
+            confirmation_code, str(user_id),
+            data["building"], data["room_number"],
+            requested_date.isoformat(),
+            start_time.strftime("%H:%M"), end_time.strftime("%H:%M"),
+            participants,
+        ))
 
     return jsonify({
         "confirmation_code": confirmation_code

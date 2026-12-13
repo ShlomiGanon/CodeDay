@@ -52,6 +52,14 @@ class BookingManager:
             json.dump([b.ToDict() for b in Bookings], f, ensure_ascii=False, indent=2)
         os.replace(tmp, self._FilePath)
 
+    def AddBooking(self, NewBooking):
+        """Save a new booking (called after a room was reserved)."""
+        with BookingManager._Lock:
+            bookings = self._Load()
+            bookings.append(NewBooking)
+            self._Save(bookings)
+        return NewBooking
+
     # ---------- Mission 3 ----------
     def GetUserBookings(self, UserId, IncludeCancelled=False):
         """The user's bookings, sorted by date and start time."""
